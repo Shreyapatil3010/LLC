@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Expense Tracker Plus</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)),
+              url('https://images.unsplash.com/photo-1554224155-6726b3ff858f') no-repeat center/cover;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  margin:0;
+}
+
+.container {
+  background: rgba(255,255,255,0.9);
+  padding:20px;
+  width:420px;
+  border-radius:12px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.3);
+}
+
+input, select, button {
+  width:90%;
+  padding:8px;
+  margin:5px 0;
+}
+
+button {
+  background:#11998e;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover { background:#0e7c72; }
+
+ul { padding:0; }
+
+li {
+  list-style:none;
+  background:#f1f1f1;
+  margin:5px 0;
+  padding:8px;
+  border-radius:6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Expense Tracker</h2>
+
+<!-- 🔥 min=1 ensures no negative input -->
+<input type="number" id="amount" placeholder="Enter amount" min="1">
+
+<select id="category">
+  <option>Food</option>
+  <option>Travel</option>
+  <option>Shopping</option>
+  <option>Other</option>
+</select>
+
+<input type="date" id="date">
+
+<button onclick="addExpense()">Add Expense</button>
+
+<h3>Total: ₹<span id="total">0</span></h3>
+
+<h4>Expenses:</h4>
+<ul id="list"></ul>
+
+<h4>Category Summary:</h4>
+<ul id="summary"></ul>
+
+<h4>Reports:</h4>
+<p>Today: ₹<span id="daily">0</span></p>
+<p>This Week: ₹<span id="weekly">0</span></p>
+
+</div>
+
+<script>
+let expenses = [];
+
+// default date = today
+document.getElementById("date").value = new Date().toISOString().split("T")[0];
+
+function addExpense() {
+  let amount = parseFloat(document.getElementById("amount").value);
+  let category = document.getElementById("category").value;
+  let dateInput = document.getElementById("date").value;
+
+  let date = dateInput || new Date().toISOString().split("T")[0];
+
+  // 🔥 Validation
+  if (!amount || amount <= 0) {
+    alert("Enter valid amount (greater than 0)");
+    return;
+  }
+
+  expenses.push({ amount, category, date });
+
+  updateUI();
+
+  // clear input
+  document.getElementById("amount").value = "";
+}
+
+function updateUI() {
+  let list = document.getElementById("list");
+  let total = 0;
+
+  list.innerHTML = "";
+
+  expenses.forEach(e => {
+    total += e.amount;
+
+    let li = document.createElement("li");
+    li.innerText = `${e.amount} - ${e.category} - ${e.date}`;
+    list.appendChild(li);
+  });
+
+  document.getElementById("total").innerText = total;
+
+  updateSummary();
+  updateReports();
+}
+
+function updateSummary() {
+  let summary = {};
+
+  expenses.forEach(e => {
+    summary[e.category] = (summary[e.category] || 0) + e.amount;
+  });
+
+  let summaryList = document.getElementById("summary");
+  summaryList.innerHTML = "";
+
+  for (let cat in summary) {
+    let li = document.createElement("li");
+    li.innerText = `${cat}: ₹${summary[cat]}`;
+    summaryList.appendChild(li);
+  }
+}
+
+function updateReports() {
+  let today = new Date().toISOString().split("T")[0];
+  let weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 7);
+
+  let dailyTotal = 0;
+  let weeklyTotal = 0;
+
+  expenses.forEach(e => {
+    let expenseDate = new Date(e.date);
+
+    if (e.date === today) {
+      dailyTotal += e.amount;
+    }
+
+    if (expenseDate >= weekAgo) {
+      weeklyTotal += e.amount;
+    }
+  });
+
+  document.getElementById("daily").innerText = dailyTotal;
+  document.getElementById("weekly").innerText = weeklyTotal;
+}
+</script>
+
+</body>
+</html>

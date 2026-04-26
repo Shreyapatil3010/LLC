@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pomodoro Timer</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(135deg, #000000, #000000);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  margin:0;
+  color:white;
+}
+
+.container {
+  text-align:center;
+}
+
+#timer {
+  font-size: 100px;
+  font-weight: bold;
+}
+
+input {
+  padding:5px;
+  width:80px;
+  margin:10px;
+}
+
+button {
+  padding:10px 15px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.start { background: green; color:white; }
+.pause { background: orange; color:white; }
+.reset { background: black; color:white; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Pomodoro Timer</h2>
+
+  <div>
+    Work: <input type="number" id="workTime" value="25" min="1"> min
+    Break: <input type="number" id="breakTime" value="5" min="1"> min
+  </div>
+
+  <div id="timer">25:00</div>
+
+  <button class="start" onclick="startTimer()">Start</button>
+  <button class="pause" onclick="pauseTimer()">Pause</button>
+  <button class="reset" onclick="resetTimer()">Reset</button>
+
+  <h3>Sessions: <span id="sessions">0</span></h3>
+  <p id="mode">Work Time</p>
+</div>
+
+<script>
+let time;
+let timer;
+let isRunning = false;
+let isWork = true;
+let sessions = 0;
+
+function getWorkTime() {
+  let val = parseInt(document.getElementById("workTime").value);
+
+  if (!val || val <= 0) {
+    alert("Enter valid Work Time (>0)");
+    return 25 * 60;
+  }
+
+  return val * 60;
+}
+
+function getBreakTime() {
+  let val = parseInt(document.getElementById("breakTime").value);
+
+  if (!val || val <= 0) {
+    alert("Enter valid Break Time (>0)");
+    return 5 * 60;
+  }
+
+  return val * 60;
+}
+
+function updateDisplay() {
+  let minutes = Math.floor(time / 60);
+  let seconds = time % 60;
+
+  document.getElementById("timer").innerText =
+    `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+}
+
+// 🔥 Dynamic update
+document.getElementById("workTime").addEventListener("input", () => {
+  if (!isRunning) {
+    let val = parseInt(document.getElementById("workTime").value);
+    if (val > 0) {
+      time = val * 60;
+      isWork = true;
+      document.getElementById("mode").innerText = "Work Time";
+      updateDisplay();
+    }
+  }
+});
+
+document.getElementById("breakTime").addEventListener("input", () => {
+  if (!isRunning && !isWork) {
+    let val = parseInt(document.getElementById("breakTime").value);
+    if (val > 0) {
+      time = val * 60;
+      updateDisplay();
+    }
+  }
+});
+
+// initial setup
+time = getWorkTime();
+updateDisplay();
+
+function startTimer() {
+  if (isRunning) return;
+  isRunning = true;
+
+  timer = setInterval(() => {
+
+    if (time <= 0) {
+      time = 0;
+      updateDisplay();
+
+      clearInterval(timer);
+      isRunning = false;
+
+      if (isWork) {
+        sessions++;
+        document.getElementById("sessions").innerText = sessions;
+        time = getBreakTime();
+        document.getElementById("mode").innerText = "Break Time";
+      } else {
+        time = getWorkTime();
+        document.getElementById("mode").innerText = "Work Time";
+      }
+
+      isWork = !isWork;
+      startTimer();
+      return;
+    }
+
+    time--;
+    updateDisplay();
+
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(timer);
+  isRunning = false;
+}
+
+function resetTimer() {
+  clearInterval(timer);
+  isRunning = false;
+  isWork = true;
+  time = getWorkTime();
+  document.getElementById("mode").innerText = "Work Time";
+  updateDisplay();
+}
+</script>
+
+</body>
+</html>
